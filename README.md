@@ -1,41 +1,39 @@
 # Sheldon Kipchirchir — Portfolio
 
-A personal portfolio presenting my work across ICT support, Python/Django development, Linux, networking, cloud, and security.
-
-## About
-
-I am an ICT Support professional and Python/Django developer with four years of experience supporting users and systems, troubleshooting hardware, software and network issues, and developing practical web applications.
+A responsive personal portfolio for my work in ICT support and Python/Django development, my Cyber Shujaa cybersecurity certificate, and my growing focus on security.
 
 ## Portfolio sections
 
-The website is organised around:
-- Professional introduction and background
-- Technical skills
-- Selected projects and practical work
-- Learning and technical write-ups
-- Contact and professional links
-
-## Featured work
-
-- **Attachee Management System:** Django-based attachment workflow system used across multiple Huduma Centres. The source repository is private.
-- **Safina Initiative Website:** [Repository](https://github.com/Moti-jr/safina)
-- **Branch Reporting Manager:** [Repository](https://github.com/Moti-jr/branch-reporting-manager)
-
-## Technology
-
-Python, Django, JavaScript, HTML, CSS, PostgreSQL, MySQL, Linux, Git, Docker, Docker Compose, Nginx, Gunicorn, and Redis.
+- Introduction, background and grouped technical skills
+- Project summaries, including outcomes and a clear note where source code is private
+- [Technical writeup: Hardening a Django deployment](writeups/django-deployment-hardening.html)
+- Certification and education
+- Downloadable CV PDF, with the editable source in [`cv.html`](cv.html)
+- Email, LinkedIn, GitHub and cybersecurity learning-profile placeholders
 
 ## Run locally
 
-This is a static HTML/CSS/JavaScript portfolio. Clone the repository and serve the project directory with any static web server.
+The site is static HTML, CSS and JavaScript. Serve the repository root using any static web server; for example:
 
 ```bash
-git clone https://github.com/Moti-jr/portfolio.git
-cd portfolio
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000.
+Open <http://localhost:8000>. The CV is available at [`assets/sheldon-kipchirchir-cv.pdf`](assets/sheldon-kipchirchir-cv.pdf).
+
+## GitHub Pages deployment
+
+The included [GitHub Actions workflow](.github/workflows/pages.yml) publishes the static portfolio on every push to `main` and on manual workflow dispatch.
+
+1. In the public GitHub repository, open **Settings → Pages** and choose **GitHub Actions** as the build and deployment source.
+2. Push changes to `main`, or run **Deploy portfolio to GitHub Pages** from the **Actions** tab.
+3. GitHub Pages publishes this project at <https://moti-jr.github.io/portfolio/> and serves it over HTTPS after the deployment finishes.
+
+GitHub Pages is a static host; it does not run this repository's PHP contact-form files.
+
+## Personal details to update
+
+The CV is an initial draft based only on the information already documented in this portfolio. Update [`cv.html`](cv.html) and regenerate the PDF when adding verified education, employment dates or other role details. Add direct Hack The Box, TryHackMe and LetsDefend profile links when available.
 
 ## Contact
 

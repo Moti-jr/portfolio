@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A defensive checklist for securely deploying a Django application, including production settings, secrets, HTTPS, cookies and database access.">
+  <meta name="theme-color" content="#080c0a">
+  <link rel="icon" href="../img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <title>Hardening a Django Deployment | Sheldon Kipchirchir</title>
+</head>
+<body>
+  <header class="site-header"><nav class="wrap navigation" aria-label="Main navigation"><a class="brand" href="../index.html"><span class="brand-mark">&gt;_</span> sheldon<span class="brand-dot">.</span></a><ul class="nav-links"><li><a href="../index.html#about">About</a></li><li><a href="../index.html#projects">Projects</a></li><li><a href="../index.html#writeups">Writeups</a></li><li><a class="nav-contact" href="../index.html#contact">Let's connect <span aria-hidden="true">↗</span></a></li></ul></nav></header>
+  <main class="article-main">
+    <header class="article-hero wrap">
+      <a class="article-back" href="../index.html#writeups">← Back to writeups</a>
+      <div class="article-kicker">APPLICATION SECURITY · DEFENSIVE CHECKLIST</div>
+      <h1>Hardening a Django deployment: a practical checklist</h1>
+      <p class="article-summary">A security-minded starting point for putting a Django application into production: protect secrets, enforce HTTPS, set safe defaults and check the whole deployment rather than only the application code.</p>
+    </header>
+    <article class="article-content wrap">
+      <p><strong>Scope:</strong> This is a general defensive checklist for a Django site you own or are authorised to maintain. Verify every setting against your Django version, reverse proxy and hosting environment before deploying.</p>
+
+      <h2>1. Separate production settings from development</h2>
+      <p>Development settings make debugging easier; production should fail safely instead. Keep <code>DEBUG</code> disabled, explicitly list the hostnames you serve, and store configuration outside your source code.</p>
+      <pre><code>DEBUG = False
+ALLOWED_HOSTS = ["example.com", "www.example.com"]
+
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]</code></pre>
+      <p>Do not commit a real <code>SECRET_KEY</code>, database password, API token or private key. Set production values through the hosting platform's secret manager or protected environment configuration. Rotate a secret if it has been exposed; removing it from the latest commit alone does not make the old value safe.</p>
+
+      <h2>2. Run Django's deployment checks</h2>
+      <p>Before a release, run Django's built-in checks against the actual production configuration:</p>
+      <pre><code>python manage.py check --deploy --settings=your_project.settings.production</code></pre>
+      <p>Review and resolve the warnings that apply to your deployment. A clean check is a useful baseline, not a penetration test or a substitute for reviewing your code and hosting setup.</p>
+
+      <h2>3. Enforce HTTPS all the way to the browser</h2>
+      <p>Use a valid TLS certificate and redirect HTTP requests to HTTPS at your trusted load balancer or web server. Configure Django's security headers and secure session and CSRF cookies for the domain that actually serves the site:</p>
+      <pre><code>SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+SECURE_CONTENT_TYPE_NOSNIFF = True</code></pre>
+      <p>Only configure <code>SECURE_PROXY_SSL_HEADER</code> if your application sits behind a trusted proxy that reliably sets and sanitises the relevant header. Incorrect proxy trust can cause Django to misidentify a request's security. Test HTTPS redirects, login and any cross-site forms after the change.</p>
+
+      <h2>4. Limit access and protect application data</h2>
+      <ul>
+        <li>Use a database account with only the permissions the application needs; do not expose the database port to the public internet.</li>
+        <li>Keep administrative interfaces access-controlled. Apply updates for Django and dependencies, and remove packages and services you do not use.</li>
+        <li>Restrict file-upload types and sizes, store user uploads separately from executable code, and do not assume a filename proves a file is safe.</li>
+        <li>Check authentication, authorisation and object-level access in server-side code. A hidden button or unguessable URL is not access control.</li>
+        <li>Back up important data, protect backup access and test restoring a backup.</li>
+      </ul>
+
+      <h2>5. Handle errors and logs deliberately</h2>
+      <p>Keep detailed stack traces and debug pages away from public users. Record enough operational information to investigate errors, but avoid placing passwords, session identifiers, tokens or sensitive personal data in application logs. Restrict who can access logs and define an appropriate retention period.</p>
+
+      <h2>6. Recheck after deployment</h2>
+      <p>After configuration changes, check the deployed HTTPS behaviour, cookie flags, permitted hostnames, file permissions and application health. Review your dependency update process and repeat the deployment check after significant changes.</p>
+      <aside class="article-callout"><strong>Takeaway:</strong> Django's framework protections work best as part of a complete deployment: safe settings, trusted infrastructure, least-privilege access, current dependencies and careful handling of data.</aside>
+      <p>References: <a href="https://docs.djangoproject.com/en/stable/howto/deployment/checklist/" target="_blank" rel="noopener noreferrer">Django deployment checklist</a> and <a href="https://docs.djangoproject.com/en/stable/topics/security/" target="_blank" rel="noopener noreferrer">Django security documentation</a>. Django documentation is versioned; consult the documentation that matches your installed release.</p>
+    </article>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="../index.html"><span class="brand-mark">&gt;_</span> sheldon<span class="brand-dot">.</span></a><p>Built with curiosity, care and a little green.</p><a class="text-link" href="../index.html#contact">Get in touch ↗</a></div></footer>
+</body>
+</html>
